@@ -7,8 +7,8 @@ namespace DiscordAIBot
     // - Gemini 3.8 Flash: Google Cloud Billing Catalog API (services/C7E2-9256-1C43 "Vertex AI")
     //   から実際に取得したSKU単価。確認日: 2026-09-09、有効時刻: 2026-09-08T07:00:00Z
     //   (2026-10-20に再取得し同額であることを確認)
-    // - Gemini 4 Argon: 同APIのGlobal Online PredictionsのSKU単価。確認日: 2026-10-20、
-    //   有効時刻: 2026-10-20T07:00:00Z。長文脈の別単価SKUは無い(075)
+    // - Gemini 4 Carbon: 同APIのGlobal Online PredictionsのSKU単価。確認日: 2026-11-11、
+    //   有効時刻: 2026-11-11T08:00:00Z。前身のGemini 4 Argon(075)と同額。長文脈の別単価SKUは無い(092)
     // - Grok 4.6/4.7: xAI公式ドキュメント(docs.x.ai/developers/models/grok-4.6, grok-4.7)の単価。
     //   4.7も4.6と同額(075で確認)。4.6については、Vertex AI経由の実際の請求(GCPコンソールの
     //   JPY建て価格)と、想定為替レート(JPY 159.375 / USD)で逆算した結果が完全一致することを
@@ -19,8 +19,8 @@ namespace DiscordAIBot
     {
         private const double GeminiFlashInputPerMillionUsd = 1.50;
         private const double GeminiFlashOutputPerMillionUsd = 7.50; // thoughtsトークン含む
-        private const double GeminiArgonInputPerMillionUsd = 4.00;
-        private const double GeminiArgonOutputPerMillionUsd = 20.00; // thoughtsトークン含む
+        private const double GeminiCarbonInputPerMillionUsd = 4.00;
+        private const double GeminiCarbonOutputPerMillionUsd = 20.00; // thoughtsトークン含む
 
         private const double GrokLongContextThresholdTokens = 200_000; // プロンプトがこれ以上で高単価適用
         private const double GrokInputPerMillionUsdStandard = 2.00;
@@ -70,7 +70,7 @@ namespace DiscordAIBot
                 {
                     var (inputRate, outputRate) = modelId switch
                     {
-                        "gemini-4-argon" => (GeminiArgonInputPerMillionUsd, GeminiArgonOutputPerMillionUsd),
+                        "gemini-4-carbon" => (GeminiCarbonInputPerMillionUsd, GeminiCarbonOutputPerMillionUsd),
                         _ => (GeminiFlashInputPerMillionUsd, GeminiFlashOutputPerMillionUsd)
                     };
                     double inputCost = promptTokens / 1_000_000.0 * inputRate;

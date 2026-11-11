@@ -93,7 +93,7 @@ claude mcp add --transport http discord-ai-hub http://100.96.65.109:5100/mcp
 | `ornith-1.5-35b-a3b` | ローカル | 無料 | MoE型・速さ用(64K)・約66tok/sec。思考が短い |
 | `ornith-1.5-9b` | ローカル | 無料 | コーディング特化モデル・約100tok/sec |
 | `gemini-3.8-flash` | Vertex AI | 課金対象(共有月$10枠) | 高速・長文脈(100万トークン超) |
-| `gemini-4-argon` | Vertex AI | 課金対象(共有月$10枠) | Google最上位。単価は3.8 Flashの約2.7倍 |
+| `gemini-4-carbon` | Vertex AI | 課金対象(共有月$10枠) | Google最上位。単価は3.8 Flashの約2.7倍 |
 | `xai/grok-4.7` | Vertex AI | 課金対象(共有月$10枠) | プレビュー版。画像入力は非対応(本サーバー側の制約) |
 | `gpt-6.1-sol` | OpenAI(データ共有) | 日次無料枠25万トークン(Astraと共有) | 上限到達で自動的に使用不可になる。effortの`None`は`Low`に調整される |
 | `gpt-6-astra` | OpenAI(データ共有) | 日次無料枠25万トークン(6.1 Solと共有) | OpenAI最上位。effortの`None`は`Low`に調整される |
@@ -116,7 +116,7 @@ claude mcp add --transport http discord-ai-hub http://100.96.65.109:5100/mcp
   **長いプロンプトは残り枠があっても拒否されることがあります**(エラーに推定トークン数が
   含まれます)。また呼び出しを途中で中断すると使用量が届かないため、出力上限まで使った
   前提で集計されます
-- 一方、Vertex AI系(`gemini-3.8-flash`/`gemini-4-argon`/`xai/grok-4.7`)には無料枠も自動ブロックもなく、
+- 一方、Vertex AI系(`gemini-3.8-flash`/`gemini-4-carbon`/`xai/grok-4.7`)には無料枠も自動ブロックもなく、
   利用の都度、共有の月$10枠(Google Developer Program)を静かに消費します
 
 このため、**用途に応じてモデルを使い分けること**:
@@ -126,7 +126,7 @@ claude mcp add --transport http discord-ai-hub http://100.96.65.109:5100/mcp
   最難関に限り`gpt-6-astra`(6.1 Solと25万トークン/日の枠を共有するため、多用すると両方が
   すぐ使えなくなる)
 - `gemini-3.8-flash`の長文脈(100万トークン超)や、Gemini/Grok固有の挙動が明確に必要な
-  場合に限り、Vertex AI系を選ぶ(`gemini-4-argon`は単価が高いため特に必要な場合のみ)
+  場合に限り、Vertex AI系を選ぶ(`gemini-4-carbon`は単価が高いため特に必要な場合のみ)
 - 機密性の高い内容を送る場合は、データ共有プログラム下にあるOpenAI系ではなく、
   ローカルモデルまたはVertex AI系を検討する
 

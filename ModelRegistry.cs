@@ -167,11 +167,11 @@ namespace DiscordAIBot
                 }
             },
             {
-                "gemini-4-argon",
+                "gemini-4-carbon",
                 new ModelMetadata
                 {
-                    DisplayName = "Gemini 4 Argon",
-                    ModelId = "gemini-4-argon",
+                    DisplayName = "Gemini 4 Carbon",
+                    ModelId = "gemini-4-carbon",
                     ContextWindow = 1048576,
                     // Gemini 3.8 Flash(8192)より推論が深い上位モデルのため、思考で上限を使い切らないよう
                     // OpenAIと同じ32,000とした(Vertexには無料枠の事前ブロックが無く、予約量の制約も無い)
@@ -179,7 +179,7 @@ namespace DiscordAIBot
                     Description = "Google最上位モデル (Vertex AI)",
                     IsVlm = true,
                     Provider = ApiProvider.VertexGemini,
-                    // MINIMAL・XHIGHは実機で拒否(400)を確認(075)。3.8 Flashと同じ3段階
+                    // MINIMAL・XHIGHは実機で拒否(400)を確認(075 Argon、092 Carbon)。3.8 Flashと同じ3段階
                     SupportedEfforts = new[] { EffortLevel.Low, EffortLevel.Medium, EffortLevel.High }
                 }
             },
