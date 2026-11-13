@@ -35,7 +35,7 @@ Discordをフロントエンドとして、自宅のローカルLLM（llama.cpp 
 | Qwen3.8-27B-56K (`qwen3.8-27b-56k`) | ローカル (llama.cpp) | ○ |
 | Ornith-1.5-35B-A3B (`ornith-1.5-35b-a3b`) | ローカル (llama.cpp) | ○ |
 | Ornith-1.5-9B (`ornith-1.5-9b`) | ローカル (llama.cpp) | ○ |
-| Gemini 3.8 Flash (`gemini-3.8-flash`) | Vertex AI | ○ |
+| Gemini 4 Hydrogen (`gemini-4-hydrogen`) | Vertex AI | ○ |
 | Gemini 4 Carbon (`gemini-4-carbon`) | Vertex AI | ○ |
 | Grok 4.7 (`xai/grok-4.7`) | Vertex AI (プレビュー) | × (VertexGrokProviderが画像を送らないため無効) |
 | GPT-6.1 Sol (`gpt-6.1-sol`) | OpenAI API | ○ |

@@ -153,17 +153,20 @@ namespace DiscordAIBot
                 }
             },
             {
-                "gemini-3.8-flash",
+                // Gemini 3.8 Flashの後継(100)。単価はFlashと同額
+                "gemini-4-hydrogen",
                 new ModelMetadata
                 {
-                    DisplayName = "Gemini 3.8 Flash",
-                    ModelId = "gemini-3.8-flash",
+                    DisplayName = "Gemini 4 Hydrogen",
+                    ModelId = "gemini-4-hydrogen",
                     ContextWindow = 1048576,
-                    MaxOutputTokens = 8192,
+                    // XHIGHでは思考で8192を使い切るおそれがあるため、Carbonと同じ32,000とした
+                    MaxOutputTokens = 32000,
                     Description = "高速・長文脈モデル (Vertex AI)",
                     IsVlm = true,
                     Provider = ApiProvider.VertexGemini,
-                    SupportedEfforts = new[] { EffortLevel.Low, EffortLevel.Medium, EffortLevel.High }
+                    // MINIMALは実機で拒否(400)、XHIGHは受理(100)。Carbonと違いXHighまでの4段階
+                    SupportedEfforts = new[] { EffortLevel.Low, EffortLevel.Medium, EffortLevel.High, EffortLevel.XHigh }
                 }
             },
             {
@@ -173,13 +176,13 @@ namespace DiscordAIBot
                     DisplayName = "Gemini 4 Carbon",
                     ModelId = "gemini-4-carbon",
                     ContextWindow = 1048576,
-                    // Gemini 3.8 Flash(8192)より推論が深い上位モデルのため、思考で上限を使い切らないよう
+                    // 旧Gemini 3.8 Flash(8192)より推論が深い上位モデルのため、思考で上限を使い切らないよう
                     // OpenAIと同じ32,000とした(Vertexには無料枠の事前ブロックが無く、予約量の制約も無い)
                     MaxOutputTokens = 32000,
                     Description = "Google最上位モデル (Vertex AI)",
                     IsVlm = true,
                     Provider = ApiProvider.VertexGemini,
-                    // MINIMAL・XHIGHは実機で拒否(400)を確認(075 Argon、092 Carbon)。3.8 Flashと同じ3段階
+                    // MINIMAL・XHIGHは実機で拒否(400)を確認(075 Argon、092 Carbon)。3.8 Flashと同じ3段階(Hydrogenは4段階)
                     SupportedEfforts = new[] { EffortLevel.Low, EffortLevel.Medium, EffortLevel.High }
                 }
             },

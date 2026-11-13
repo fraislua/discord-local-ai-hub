@@ -4,9 +4,9 @@ namespace DiscordAIBot
     // 為替レートの影響を受けないよう、円建てではなくUSD単価をそのまま使用する。
     //
     // 単価の出所:
-    // - Gemini 3.8 Flash: Google Cloud Billing Catalog API (services/C7E2-9256-1C43 "Vertex AI")
-    //   から実際に取得したSKU単価。確認日: 2026-09-09、有効時刻: 2026-09-08T07:00:00Z
-    //   (2026-10-20に再取得し同額であることを確認)
+    // - Gemini 4 Hydrogen: Google Cloud Billing Catalog API (services/C7E2-9256-1C43 "Vertex AI")
+    //   のGlobal Online PredictionsのSKU単価。確認日: 2026-11-13、有効時刻: 2026-11-12T08:00:00Z。
+    //   前身のGemini 3.8 Flash(確認日 2026-09-09・2026-10-20)と同額(100)
     // - Gemini 4 Carbon: 同APIのGlobal Online PredictionsのSKU単価。確認日: 2026-11-11、
     //   有効時刻: 2026-11-11T08:00:00Z。前身のGemini 4 Argon(075)と同額。長文脈の別単価SKUは無い(092)
     // - Grok 4.6/4.7: xAI公式ドキュメント(docs.x.ai/developers/models/grok-4.6, grok-4.7)の単価。
@@ -17,8 +17,8 @@ namespace DiscordAIBot
     //   前提（両社とも明示的に別単価を示していないため、業界標準的な扱いとして採用）
     public static class CostEstimator
     {
-        private const double GeminiFlashInputPerMillionUsd = 1.50;
-        private const double GeminiFlashOutputPerMillionUsd = 7.50; // thoughtsトークン含む
+        private const double GeminiHydrogenInputPerMillionUsd = 1.50;
+        private const double GeminiHydrogenOutputPerMillionUsd = 7.50; // thoughtsトークン含む
         private const double GeminiCarbonInputPerMillionUsd = 4.00;
         private const double GeminiCarbonOutputPerMillionUsd = 20.00; // thoughtsトークン含む
 
@@ -71,7 +71,7 @@ namespace DiscordAIBot
                     var (inputRate, outputRate) = modelId switch
                     {
                         "gemini-4-carbon" => (GeminiCarbonInputPerMillionUsd, GeminiCarbonOutputPerMillionUsd),
-                        _ => (GeminiFlashInputPerMillionUsd, GeminiFlashOutputPerMillionUsd)
+                        _ => (GeminiHydrogenInputPerMillionUsd, GeminiHydrogenOutputPerMillionUsd)
                     };
                     double inputCost = promptTokens / 1_000_000.0 * inputRate;
                     double outputCost = (completionTokens + reasoningTokens) / 1_000_000.0 * outputRate;

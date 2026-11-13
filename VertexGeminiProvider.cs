@@ -126,14 +126,16 @@ namespace DiscordAIBot
                 );
             }
 
-            // GeminiのthinkingLevelはLOW/MEDIUM/HIGHの3段階のみ(026で実機確認済み)。
-            // Noneは下限のLOWに、XHighは上限のHIGHにクランプする
-            string thinkingLevel = request.Effort switch
+            // GeminiのthinkingLevelはモデルごとにSupportedEffortsの範囲へ丸めてから送る。
+            // Flash・CarbonはLOW/MEDIUM/HIGHの3段階(026・092)、HydrogenはXHIGHも受理(100)。
+            // MINIMALはどれも拒否されるので、Noneは下限のLOWにする
+            string thinkingLevel = ModelRegistry.ClampEffort(request.ModelId, request.Effort) switch
             {
                 EffortLevel.None => "LOW",
                 EffortLevel.Low => "LOW",
                 EffortLevel.High => "HIGH",
-                EffortLevel.XHigh => "HIGH",
+                // 丸めた後にXHighが残るのはSupportedEffortsにXHighがあるモデル(Hydrogen)だけ
+                EffortLevel.XHigh => "XHIGH",
                 _ => "MEDIUM"
             };
 
