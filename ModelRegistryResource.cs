@@ -87,7 +87,7 @@ namespace DiscordAIBot
             ApiProvider.VertexGemini or ApiProvider.VertexGrok =>
                 ("paid_shared_pool", false, "無料枠・自動ブロックなし。利用の都度、共有の月$10枠(Google Developer Program)を静かに消費する"),
             ApiProvider.OpenAi =>
-                ("free_within_daily_quota", true, "データ共有(Data Sharing)プログラム前提。日次無料枠内は金銭コストなし、上限到達で送信は自動ブロックされる。機密性の高い内容には不向き"),
+                ("free_within_daily_quota", true, "データ共有(Data Sharing)プログラム前提。日次無料枠内は金銭コストなしの見込みだが、枠を超えても自動ブロックされず、超えた要求は通常料金がかかる。機密性の高い内容には不向き"),
             _ => ("unknown", false, "")
         };
     }

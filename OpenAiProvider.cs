@@ -26,11 +26,11 @@ namespace DiscordAIBot
     //   Gemini/Grok(Vertex)とは異なり、コスト計算時に completion_tokens に
     //   reasoning_tokens を再度加算してはならない(二重計上になる) → CostEstimator側で対応
     // - レスポンスに無料枠(データ共有プログラム)消化を示すフィールドは見当たらなかった。
-    //   日次無料枠の管理はOpenAiQuotaによる自前集計(事前ブロック)のみに依拠する
+    //   日次無料枠の集計はOpenAiQuota(ハブの利用のみ)で行う(枠による停止はしない、ops-repo 102)
     // - SSEの構造(finish_reasonチャンクとusageチャンクが別々に届く)はVertex Grokと同じ
     //   ため、そのマージ処理をそのまま流用している
     // ゲートウェイ(Bifrost、ops-repo 085)を設定した場合は、OpenAIへ直接ではなくゲートウェイへ送る。
-    // 無料枠の日次上限はBifrostがOpenCode等の他の利用と合算して守る(OpenAiQuotaの事前ブロックはそのまま残す)。
+    // 無料枠の日次上限による停止はしない(ops-repo 102。枠の80%で、openai-usage-notifyが全利用者の合算を知らせる)。
     // Bifrostのモデル名は「接続先/モデル」なので、ModelIdを設定の対応表(なければ "openai/")で変換する
     public class OpenAiProvider : IAiProvider
     {
@@ -142,9 +142,9 @@ namespace DiscordAIBot
 
                     if (response.StatusCode == HttpStatusCode.TooManyRequests)
                     {
-                        // ゲートウェイの429は、無料枠を守るための日次上限(UTC 0時に戻る)に達したことを表す
+                        // ゲートウェイの日次上限は外した(ops-repo 102)。429はOpenAI側のレート制限・残高不足などを表す
                         throw new AiRateLimitException(response.StatusCode, _useGateway
-                            ? "OpenAIの日次上限(無料枠の保護、ゲートウェイ側)に達しました。UTC 0時(日本時間9時)に戻ります。"
+                            ? "OpenAIから429(レート制限・残高不足など)が返りました。少し待っても続く場合は、OpenAIの管理画面で残高と制限を確認してください。"
                             : "OpenAI APIのレートリミットに到達しました。");
                     }
                 }

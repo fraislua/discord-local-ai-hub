@@ -9,8 +9,13 @@ namespace DiscordAIBot
     // gpt-6-lunaは軽量枠ではなく大型枠のため、軽量枠用にgpt-5.6-lunaを残している(075)。
     // 超過分は通常料金で課金されるため、Program.cs側の事前ブロックでこの上限を
     // 絶対に超えないようにする(実利用量の追跡はUsageRecordsテーブルを流用)
+    // → 2026-11-30(ops-repo 102): ユーザーの決定で、枠による停止はしない。枠の80%になったら、別の仕組み
+    //   (ops-repo の openai-usage-notify、Bifrostの全利用者を合算)がDiscordに知らせる。
+    //   停止を戻すときは EnforceDailyCap を true にする(数えるのはハブの利用だけ)
     public static class OpenAiQuota
     {
+        public static readonly bool EnforceDailyCap = false;
+
         public const int LargePoolDailyCap = 250_000;
         public const int LightPoolDailyCap = 2_500_000;
 

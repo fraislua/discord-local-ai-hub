@@ -433,6 +433,9 @@ namespace DiscordAIBot
         // 上限を超えうる穴があった(provisioning/057)
         private async Task<bool> HasOpenAiBudgetAsync(string modelId, int estimatedPromptTokens)
         {
+            // 停止しない設定のときは、枠を超えていても送る(料金がかかる可能性がある。ops-repo 102)
+            if (!OpenAiQuota.EnforceDailyCap) return true;
+
             var pool = OpenAiQuota.GetPool(modelId);
             if (pool == null) return true;
 

@@ -42,9 +42,10 @@ Discordをフロントエンドとして、自宅のローカルLLM（llama.cpp 
 | GPT-5.6 Luna (`gpt-5.6-luna`) | OpenAI API | ○ |
 
 OpenAI系はOpenAIのデータ共有プログラム(無料枠)を前提とした運用（`OpenAiQuota.cs`）。
-6.1 Sol+Astraは合算で25万トークン/日(大型枠)、Lunaは250万トークン/日(軽量枠)の日次上限があり、
-`Program.cs`側で送信前に事前チェックし、上限に達する場合は課金を避けるため送信自体を
-拒否する（実際に上限に達した実績は無いため、値は公称値ベースで要継続確認）。
+6.1 Sol+Astraは合算で25万トークン/日(大型枠)、Lunaは250万トークン/日(軽量枠)の無料枠がある。
+**枠を超えても送信は止めず、超えた要求には通常料金がかかる**（2026-11-30、ユーザーの決定。ops-repo 102）。
+枠の80%になると、別の仕組みがBifrostの全利用者を合算してDiscordに知らせる。送信前に止める動作に戻すときは、
+`OpenAiQuota.EnforceDailyCap`を`true`にする（数えるのはハブの利用だけ）。
 
 ## 動作環境
 
@@ -84,7 +85,7 @@ OpenAI系はOpenAIのデータ共有プログラム(無料枠)を前提とした
    | `VertexProjectId` | Vertex AIを呼び出すGoogle CloudプロジェクトID |
    | `VertexRegion` | Vertex AIのリージョン（例: `global`） |
    | `OpenAiApiKey` | OpenAI APIキー（GPT-6.1 Sol / GPT-6 Astra / GPT-5.6 Luna用。データ共有プログラムを有効化した状態での利用を前提とする） |
-   | `OpenAiGatewayEndpoint` | （任意）OpenAIをゲートウェイ（Bifrost）経由にする場合の送り先（例: `http://127.0.0.1:8070/v1/chat/completions`）。空ならOpenAIへ直接送る。ゲートウェイ側で他の利用と合算した日次無料枠の上限を守る |
+   | `OpenAiGatewayEndpoint` | （任意）OpenAIをゲートウェイ（Bifrost）経由にする場合の送り先（例: `http://127.0.0.1:8070/v1/chat/completions`）。空ならOpenAIへ直接送る。ゲートウェイ側の日次上限は外してある（ops-repo 102） |
    | `OpenAiGatewayKey` | （`OpenAiGatewayEndpoint`を設定した場合は必須）ゲートウェイの仮想キー。このとき`OpenAiApiKey`は使われない |
    | `OpenAiGatewayModels` | （任意）モデルIDからゲートウェイのモデル名への対応表。無いモデルは`openai/<モデルID>`として送る |
    | `McpListenUrl` | MCPサーバー(Kestrel)の待受URL。**Tailscale IPを明示的に指定すること**（例: `http://100.x.x.x:5100`）。`0.0.0.0`を指定するとLAN内からもアクセス可能になるため使用しないこと |
@@ -137,7 +138,7 @@ claude mcp add --transport http discord-ai-hub http://<TailscaleのIP>:5100/mcp
 
 MCP経由でクラウドモデル（Vertex AI / OpenAI）を使用した場合も、Discord経由と同じ`UsageRecords`
 テーブル・同じコスト計算式・同じOpenAI日次無料枠の事前ブロックロジックを共有します（実装の二重化なし）。
-事前ブロックは「当日の使用量＋今回のプロンプトの見積もり（`TokenManager`の推定値×1.5＋固定分、画像は1枚2,000）
+**事前ブロックは今は無効です**（`OpenAiQuota.EnforceDailyCap`）。有効にした場合は「当日の使用量＋今回のプロンプトの見積もり（`TokenManager`の推定値×1.5＋固定分、画像は1枚2,000）
 ＋出力上限」で判定し、Discord側も履歴・添付を組み立てた後に同じ基準で再判定します。途中で中断された呼び出し
 （MCPクライアント側の中断・Discordの停止ボタン）は使用量が届かないため、出力上限まで使った前提の推定値を
 `Source`が`mcp-cancelled`/`discord-cancelled`のレコードとして記録します。
