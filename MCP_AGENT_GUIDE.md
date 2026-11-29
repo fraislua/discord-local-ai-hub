@@ -39,7 +39,7 @@ claude mcp add --transport http discord-ai-hub http://100.96.65.109:5100/mcp
 | `prompt` | ○ | モデルへの質問・依頼内容(テキスト) |
 | `model` | - | 使用するモデルID。省略(`null`)時はローカルの既定モデルを使用 |
 | `session_id` | - | 短期履歴を紐付ける任意の文字列。省略時は履歴なし(単発リクエスト) |
-| `effort` | - | 思考の深さ。`None`/`Low`/`Medium`/`High`/`XHigh`のいずれか。省略時は`Medium`(Qwen3.8の2モデルとBonsaiは`Low`。各モデルの既定は`models://registry`の`defaultEffort`)。ローカルモデルで段階を変えられるのはQwen3.8系の3モデル(`ternary-bonsai-2-27b`・`qwen/qwen3.8-27b`・`qwen3.8-27b-56k`)だけで、`None`(思考なし)/`Low`/`Medium`/`XHigh`。他のローカルモデルでは無視される。モデルが非対応の段階を指定しても自動調整される。不正な値は明確なエラーになる |
+| `effort` | - | 思考の深さ。`None`/`Low`/`Medium`/`High`/`XHigh`のいずれか。省略時は`Medium`(Qwen3.8とBonsaiは`Low`。各モデルの既定は`models://registry`の`defaultEffort`)。ローカルモデルで段階を変えられるのはQwen3.8系の2モデル(`ternary-bonsai-2-27b`・`qwen3.8-27b-32k`)だけで、`None`(思考なし)/`Low`/`Medium`/`XHigh`。他のローカルモデルでは無視される。モデルが非対応の段階を指定しても自動調整される。不正な値は明確なエラーになる |
 | `temperature` | - | 生成のランダム性(目安0.0〜2.0)。省略時はクラウドモデルは0.7、ローカルモデルはモデルごとの公式推奨値(デスクトップのllama-swap側で設定。Qwen3.8・Gemma 4は1.0、Ornithは0.6など)。**OpenAIモデル(`gpt-6.1-sol`/`gpt-6-astra`/`gpt-5.6-luna`)ではAPI仕様上デフォルト値以外を受け付けないため無視される**(エラーにはならない) |
 
 省略可能な引数(`-`のもの)は、引数ごと省略できます(JSONの`null`を渡しても同じ)。文字列の
@@ -85,11 +85,10 @@ claude mcp add --transport http discord-ai-hub http://100.96.65.109:5100/mcp
 
 | model ID | 実行先 | コスト | 備考 |
 |---|---|---|---|
-| (省略/`null`) → `ternary-bonsai-2-27b` | ローカル | **無料** | デフォルトモデル・長文用(160K)・約66tok/sec(文脈を埋めると約42)。Qwen3.8-27Bの3値版で賢さはほぼ同等。長く考え込みやすい。13万トークン読ませると最初の応答まで約3分 |
+| (省略/`null`) → `ternary-bonsai-2-27b` | ローカル | **無料** | デフォルトモデル・長文用(128K)・短い文脈で約66tok/sec(160Kの設定で計測)。Qwen3.8-27Bの3値版で賢さはほぼ同等。長く考え込みやすい。長い入力では最初の応答まで数分かかる(160Kの設定では13万トークンで約3分) |
 | `google/gemma-4-12b-qat` | ローカル | 無料 | 日常会話用・約70tok/sec |
 | `gemma-4-e4b-uncensored-hauhaucs-aggressive` | ローカル | 無料 | フィルタ緩和モデル・日常会話用・約130tok/sec |
-| `qwen/qwen3.8-27b` | ローカル | 無料 | 難問推論・複雑な設計用・約65tok/sec。文脈は8K |
-| `qwen3.8-27b-56k` | ローカル | 無料 | 上と同じモデルの長文版(56K)・約43tok/sec |
+| `qwen3.8-27b-32k` | ローカル | 無料 | 難問推論・設計用(32K)・約43tok/sec(文脈を埋めると約36) |
 | `ornith-1.5-35b-a3b` | ローカル | 無料 | MoE型・速さ用(64K)・約66tok/sec。思考が短い |
 | `ornith-1.5-9b` | ローカル | 無料 | コーディング特化モデル・約100tok/sec |
 | `gemini-4-hydrogen` | Vertex AI | 課金対象(共有月$10枠) | 高速・長文脈(100万トークン超)。effortは`XHigh`まで使える |

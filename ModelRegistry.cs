@@ -40,7 +40,8 @@ namespace DiscordAIBot
         public static readonly Dictionary<string, ModelMetadata> AvailableModels = new()
         {
             {
-                // Qwen3.8-27BをPrismMLが3値の重みに作り直したもの(PQ2_0、7.21GB)。全部GPUに載り160K(082)。
+                // Qwen3.8-27BをPrismMLが3値の重みに作り直したもの(PQ2_0、7.21GB)。全部GPUに載る(082)。
+                // VRAMに余裕を持たせるため、文脈長を160Kから128Kに下げた(2026-11-29、101)。
                 // 長く考え込みやすい(モデルカードの既知の不具合)ためMaxOutputTokensは無制限のまま。
                 // ツール呼び出しの出力が崩れることがあるが、ハブはローカルにtoolsを送らないので影響なし
                 "ternary-bonsai-2-27b",
@@ -48,9 +49,9 @@ namespace DiscordAIBot
                 {
                     DisplayName = "Ternary-Bonsai-2-27B",
                     ModelId = "ternary-bonsai-2-27b",
-                    ContextWindow = 163840,
+                    ContextWindow = 131072,
                     MaxOutputTokens = -1,
-                    Description = "デフォルトモデル-長文用(160K)-約66tok/sec (画像対応 / ローカル推論)",
+                    Description = "デフォルトモデル-長文用(128K)-短い文脈で約66tok/sec (画像対応 / ローカル推論)",
                     IsVlm = true,
                     Provider = ApiProvider.LmStudio,
                     // テンプレートはQwen3.8と同じ(low/medium/xhigh)。llama-swap側の既定もlow
@@ -85,38 +86,21 @@ namespace DiscordAIBot
                 }
             },
             {
-                "qwen/qwen3.8-27b",
+                // GSQ-RCO IQ3_XXSを全部GPUに載せて動かす(MTPなし)。56Kでは入力の読み込みが遅くなったため、
+                // 文脈長を32Kに下げてIDもqwen3.8-27b-56kから変更し、8KのMTP版(qwen/qwen3.8-27b)は
+                // 廃止した(2026-11-29、101)
+                "qwen3.8-27b-32k",
                 new ModelMetadata
                 {
-                    DisplayName = "Qwen3.8-27B",
-                    ModelId = "qwen/qwen3.8-27b",
-                    ContextWindow = 8192,
+                    DisplayName = "Qwen3.8-27B-32K",
+                    ModelId = "qwen3.8-27b-32k",
+                    ContextWindow = 32768,
                     MaxOutputTokens = -1,
-                    Description = "難問推論・複雑な設計用-約65tok/sec (画像対応 / ローカル推論)",
+                    Description = "難問推論・設計用(32K)-約43tok/sec(埋めると約36) (画像対応 / ローカル推論)",
                     IsVlm = true,
                     Provider = ApiProvider.LmStudio,
                     // llama-swap側のテンプレートが受ける段階(low/medium/xhigh)と、思考を止めるNone
-                    // (enable_thinking:false)。既定はllama-swap側と同じLow(8Kの文脈を思考で使い切らない
-                    // ため。LM Studio時代と同じ)(082)
-                    SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low, EffortLevel.Medium, EffortLevel.XHigh },
-                    DefaultEffort = EffortLevel.Low
-                }
-            },
-            {
-                // qwen/qwen3.8-27bと同じGGUFをMTP投機的デコードなしで起動する長文版(082)。
-                // MTPありは12GBのVRAMに8Kまでしか載らないため、文脈長が要るときはこちら。
-                // KVをq4_0にして32K→56Kに伸ばし、IDもqwen3.8-27b-32kから変更(2026-10-22)
-                "qwen3.8-27b-56k",
-                new ModelMetadata
-                {
-                    DisplayName = "Qwen3.8-27B-56K",
-                    ModelId = "qwen3.8-27b-56k",
-                    ContextWindow = 57344,
-                    MaxOutputTokens = -1,
-                    Description = "難問推論・長文用(56K)-約43tok/sec (画像対応 / ローカル推論)",
-                    IsVlm = true,
-                    Provider = ApiProvider.LmStudio,
-                    // qwen/qwen3.8-27bと同じ
+                    // (enable_thinking:false)。既定はllama-swap側と同じLow(LM Studio時代と同じ)(082)
                     SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low, EffortLevel.Medium, EffortLevel.XHigh },
                     DefaultEffort = EffortLevel.Low
                 }

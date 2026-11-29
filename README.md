@@ -31,8 +31,7 @@ Discordをフロントエンドとして、自宅のローカルLLM（llama.cpp 
 | Ternary-Bonsai-2-27B (`ternary-bonsai-2-27b`)、既定 | ローカル (llama.cpp、PrismML版) | ○ |
 | Gemma-4-12B-VLM (`google/gemma-4-12b-qat`) | ローカル (llama.cpp) | ○ |
 | Gemma-4-E4B-Uncensored (`gemma-4-e4b-uncensored-hauhaucs-aggressive`) | ローカル (llama.cpp) | ○ |
-| Qwen3.8-27B (`qwen/qwen3.8-27b`) | ローカル (llama.cpp) | ○ |
-| Qwen3.8-27B-56K (`qwen3.8-27b-56k`) | ローカル (llama.cpp) | ○ |
+| Qwen3.8-27B-32K (`qwen3.8-27b-32k`) | ローカル (llama.cpp) | ○ |
 | Ornith-1.5-35B-A3B (`ornith-1.5-35b-a3b`) | ローカル (llama.cpp) | ○ |
 | Ornith-1.5-9B (`ornith-1.5-9b`) | ローカル (llama.cpp) | ○ |
 | Gemini 4 Hydrogen (`gemini-4-hydrogen`) | Vertex AI | ○ |
