@@ -27,6 +27,10 @@ namespace DiscordAIBot
         public IReadOnlyList<EffortLevel>? SupportedEfforts { get; init; }
         // effort未指定時の段階。未指定(null)ならMedium(DefaultEffortFor参照)
         public EffortLevel? DefaultEffort { get; init; }
+        // ローカルモデルでNone(思考なし)を選んだときにreasoning_effortとして送る値。
+        // null ならreasoning_effortを送らずchat_template_kwargsのenable_thinking:falseで止める(Qwen3.8系)。
+        // Qwen4はテンプレートが段階(xhigh/high/low/off)で思考を切り替えるため"off"を送る(104)
+        public string? NoneReasoningEffort { get; init; }
     }
 
     public static class ModelRegistry
@@ -118,6 +122,58 @@ namespace DiscordAIBot
                     Description = "MoE型-速さ用(64K)-約66tok/sec (画像対応 / ローカル推論)",
                     IsVlm = true,
                     Provider = ApiProvider.LmStudio
+                }
+            },
+            {
+                // 2026-12-04公開のQwen4-35B-A3B(Apache-2.0、MoE・画像対応)。unsloth UD-IQ4_XSにMTPを付けて動かす。
+                // 3つとも同じGGUFで、違うのは文脈長とGPU/CPUの振り分けだけ(104)。速さはデスクトップ側の計測
+                "qwen4-35b-a3b",
+                new ModelMetadata
+                {
+                    DisplayName = "Qwen4-35B-A3B",
+                    ModelId = "qwen4-35b-a3b",
+                    ContextWindow = 131072,
+                    MaxOutputTokens = -1,
+                    Description = "汎用MoE-長文用(128K)-約57tok/sec (画像対応 / ローカル推論)",
+                    IsVlm = true,
+                    Provider = ApiProvider.LmStudio,
+                    // テンプレートが受けるのはxhigh/high/low/offだけ(mediumなどは400)。llama-swap側の既定はlow
+                    SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low, EffortLevel.High, EffortLevel.XHigh },
+                    DefaultEffort = EffortLevel.Low,
+                    NoneReasoningEffort = "off"
+                }
+            },
+            {
+                "qwen4-35b-a3b-64k-fast",
+                new ModelMetadata
+                {
+                    DisplayName = "Qwen4-35B-A3B-64K-Fast",
+                    ModelId = "qwen4-35b-a3b-64k-fast",
+                    ContextWindow = 65536,
+                    MaxOutputTokens = -1,
+                    Description = "汎用MoE-速さ用(64K)-約62〜66tok/sec (画像対応 / ローカル推論)",
+                    IsVlm = true,
+                    Provider = ApiProvider.LmStudio,
+                    SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low, EffortLevel.High, EffortLevel.XHigh },
+                    DefaultEffort = EffortLevel.Low,
+                    NoneReasoningEffort = "off"
+                }
+            },
+            {
+                // VRAM・RAMを空けたいとき用(VRAM全体で約7.9GB)
+                "qwen4-35b-a3b-64k-lite",
+                new ModelMetadata
+                {
+                    DisplayName = "Qwen4-35B-A3B-64K-Lite",
+                    ModelId = "qwen4-35b-a3b-64k-lite",
+                    ContextWindow = 65536,
+                    MaxOutputTokens = -1,
+                    Description = "汎用MoE-軽め(64K)-約57〜61tok/sec (画像対応 / ローカル推論)",
+                    IsVlm = true,
+                    Provider = ApiProvider.LmStudio,
+                    SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low, EffortLevel.High, EffortLevel.XHigh },
+                    DefaultEffort = EffortLevel.Low,
+                    NoneReasoningEffort = "off"
                 }
             },
             {

@@ -73,15 +73,20 @@ namespace DiscordAIBot
                 messages.Add(new LmMessageDto("user", request.CurrentUserText));
             }
 
-            // 思考の段階はSupportedEffortsを持つモデル(Qwen3.8)にだけ送る。llama-swap側のテンプレートが
-            // low/medium/xhighを受け、Noneはenable_thinking:falseで思考を止める。それ以外のローカル
-            // モデルには何も送らず、llama-swap側の既定のままにする(082)
+            // 思考の段階はSupportedEffortsを持つモデル(Qwen3.8・Qwen4)にだけ送る。Qwen3.8系のテンプレートは
+            // low/medium/xhighを受け、Noneはenable_thinking:falseで思考を止める。Qwen4はxhigh/high/low/offを受け、
+            // NoneはNoneReasoningEffort("off")を送る(104)。それ以外のローカルモデルには何も送らず、
+            // llama-swap側の既定のままにする(082)
             string? reasoningEffort = null;
             Dictionary<string, object>? chatTemplateKwargs = null;
             if (ModelRegistry.AvailableModels.TryGetValue(request.ModelId, out var meta) && meta.SupportedEfforts is { Count: > 0 })
             {
                 var level = ModelRegistry.ClampEffort(request.ModelId, request.Effort);
-                if (level == EffortLevel.None)
+                if (level == EffortLevel.None && meta.NoneReasoningEffort is { } noneValue)
+                {
+                    reasoningEffort = noneValue;
+                }
+                else if (level == EffortLevel.None)
                 {
                     chatTemplateKwargs = new Dictionary<string, object> { ["enable_thinking"] = false };
                 }

@@ -24,7 +24,7 @@ Discordをフロントエンドとして、自宅のローカルLLM（llama.cpp 
 
 ## 対応モデル
 
-`/model` コマンドで以下13モデルを切り替えられます（`ModelRegistry.cs`で定義）。
+`/model` コマンドで以下15モデルを切り替えられます（`ModelRegistry.cs`で定義）。
 
 | モデル | 実行先 | 画像対応 |
 |---|---|---|
@@ -33,6 +33,9 @@ Discordをフロントエンドとして、自宅のローカルLLM（llama.cpp 
 | Gemma-4-E4B-Uncensored (`gemma-4-e4b-uncensored-hauhaucs-aggressive`) | ローカル (llama.cpp) | ○ |
 | Qwen3.8-27B-32K (`qwen3.8-27b-32k`) | ローカル (llama.cpp) | ○ |
 | Ornith-1.5-35B-A3B (`ornith-1.5-35b-a3b`) | ローカル (llama.cpp) | ○ |
+| Qwen4-35B-A3B (`qwen4-35b-a3b`、128K) | ローカル (llama.cpp) | ○ |
+| Qwen4-35B-A3B-64K-Fast (`qwen4-35b-a3b-64k-fast`) | ローカル (llama.cpp) | ○ |
+| Qwen4-35B-A3B-64K-Lite (`qwen4-35b-a3b-64k-lite`) | ローカル (llama.cpp) | ○ |
 | Ornith-1.5-9B (`ornith-1.5-9b`) | ローカル (llama.cpp) | ○ |
 | Gemini 4 Hydrogen (`gemini-4-hydrogen`) | Vertex AI | ○ |
 | Gemini 4 Carbon (`gemini-4-carbon`) | Vertex AI | ○ |
