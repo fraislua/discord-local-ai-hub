@@ -110,21 +110,6 @@ namespace DiscordAIBot
                 }
             },
             {
-                // Qwen3.6-35B-A3Bから入れ替え(2026-10-22)。同じ設定で速さ・回答試験・思考の短さの全部で上だった。
-                // テンプレートは思考のオン・オフだけ(段階なし)。過去の思考も履歴に残すので長い会話では文脈を多めに使う
-                "ornith-1.5-35b-a3b",
-                new ModelMetadata
-                {
-                    DisplayName = "Ornith-1.5-35B-A3B",
-                    ModelId = "ornith-1.5-35b-a3b",
-                    ContextWindow = 65536,
-                    MaxOutputTokens = -1,
-                    Description = "MoE型-速さ用(64K)-約66tok/sec (画像対応 / ローカル推論)",
-                    IsVlm = true,
-                    Provider = ApiProvider.LmStudio
-                }
-            },
-            {
                 // 2026-12-04公開のQwen4-35B-A3B(Apache-2.0、MoE・画像対応)。unsloth UD-IQ4_XSにMTPを付けて動かす。
                 // 3つとも同じGGUFで、違うのは文脈長とGPU/CPUの振り分けだけ(104)。速さはデスクトップ側の計測
                 "qwen4-35b-a3b",
@@ -174,22 +159,6 @@ namespace DiscordAIBot
                     SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low, EffortLevel.High, EffortLevel.XHigh },
                     DefaultEffort = EffortLevel.Low,
                     NoneReasoningEffort = "off"
-                }
-            },
-            {
-                "ornith-1.5-9b",
-                new ModelMetadata
-                {
-                    DisplayName = "Ornith-1.5-9B",
-                    ModelId = "ornith-1.5-9b",
-                    // (LM Studio時代の記録)`/api/v0/models`の理論上限は262144だが、qwen3.8-27bの前例(023)を
-                    // 踏まえ理論値は採用せず、ユーザーのデスクトップPCで実際にロードされている値
-                    // (loaded_context_length=65536、ユーザー申告と一致)を登録
-                    ContextWindow = 65536,
-                    MaxOutputTokens = -1,
-                    Description = "コーディング特化モデル-約100tok/sec (画像対応 / ローカル推論)",
-                    IsVlm = true,
-                    Provider = ApiProvider.LmStudio
                 }
             },
             {
