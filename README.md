@@ -24,12 +24,13 @@ Discordをフロントエンドとして、自宅のローカルLLM（llama.cpp 
 
 ## 対応モデル
 
-`/model` コマンドで以下11モデルを切り替えられます（`ModelRegistry.cs`で定義）。
+`/model` コマンドで以下12モデルを切り替えられます（`ModelRegistry.cs`で定義）。
 
 | モデル | 実行先 | 画像対応 |
 |---|---|---|
 | Ternary-Bonsai-2-27B (`ternary-bonsai-2-27b`)、既定 | ローカル (llama.cpp、PrismML版) | ○ |
-| Gemma-4-26B-A4B (`gemma-4-26b-a4b-qat`) | ローカル (llama.cpp) | ○ |
+| Gemma-4-26B-A4B (`gemma-4-26b-a4b-qat`、64K) | ローカル (llama.cpp) | ○ |
+| Gemma-4-26B-A4B-128K (`gemma-4-26b-a4b-qat-128k`) | ローカル (llama.cpp) | ○ |
 | Qwen4-35B-A3B (`qwen4-35b-a3b`、128K) | ローカル (llama.cpp) | ○ |
 | Qwen4-35B-A3B-64K-Fast (`qwen4-35b-a3b-64k-fast`) | ローカル (llama.cpp) | ○ |
 | Qwen4-35B-A3B-64K-Lite (`qwen4-35b-a3b-64k-lite`) | ローカル (llama.cpp) | ○ |

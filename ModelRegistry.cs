@@ -84,6 +84,22 @@ namespace DiscordAIBot
                 }
             },
             {
+                // 上の64K版と同じGGUFで、違うのは文脈長とMoEキャッシュの量だけ(108)
+                "gemma-4-26b-a4b-qat-128k",
+                new ModelMetadata
+                {
+                    DisplayName = "Gemma-4-26B-A4B-128K",
+                    ModelId = "gemma-4-26b-a4b-qat-128k",
+                    ContextWindow = 131072,
+                    MaxOutputTokens = -1,
+                    Description = "日本語・長文用MoE(128K)-約88〜96tok/sec(埋めると約65) (画像対応 / ローカル推論)",
+                    IsVlm = true,
+                    Provider = ApiProvider.LmStudio,
+                    SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low },
+                    DefaultEffort = EffortLevel.Low
+                }
+            },
+            {
                 // 2026-12-04公開のQwen4-35B-A3B(Apache-2.0、MoE・画像対応)。unsloth UD-IQ4_XSにMTPを付けて動かす。
                 // 3つとも同じGGUFで、違うのは文脈長とGPU/CPUの振り分けだけ(104)。速さはデスクトップ側の計測
                 "qwen4-35b-a3b",
