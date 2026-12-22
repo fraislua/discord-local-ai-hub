@@ -64,48 +64,22 @@ namespace DiscordAIBot
                 }
             },
             {
-                "google/gemma-4-12b-qat",
+                // 日本語・日常会話用。Google公式のQAT Q4_0(MoE、画像対応、本体14.44GB)。Gemma 4 12B・E4B Uncensored・
+                // Qwen3.8-27B-32Kを外し、普段使い・コードはQwen4、日本語はこのモデルにまとめた(106)
+                "gemma-4-26b-a4b-qat",
                 new ModelMetadata
                 {
-                    DisplayName = "Gemma-4-12B-VLM",
-                    ModelId = "google/gemma-4-12b-qat",
-                    ContextWindow = 32768,
+                    DisplayName = "Gemma-4-26B-A4B",
+                    ModelId = "gemma-4-26b-a4b-qat",
+                    ContextWindow = 65536,
                     MaxOutputTokens = -1,
-                    Description = "日常会話用-約70tok/sec (画像対応 / ローカル推論)",
-                    IsVlm = true,
-                    Provider = ApiProvider.LmStudio
-                }
-            },
-            {
-                "gemma-4-e4b-uncensored-hauhaucs-aggressive",
-                new ModelMetadata
-                {
-                    DisplayName = "Gemma-4-E4B-Uncensored",
-                    ModelId = "gemma-4-e4b-uncensored-hauhaucs-aggressive",
-                    ContextWindow = 131072,
-                    MaxOutputTokens = -1,
-                    Description = "フィルタ緩和モデル-日常会話用-約130tok/sec (画像対応 / ローカル推論)",
-                    IsVlm = true,
-                    Provider = ApiProvider.LmStudio
-                }
-            },
-            {
-                // GSQ-RCO IQ3_XXSを全部GPUに載せて動かす(MTPなし)。56Kでは入力の読み込みが遅くなったため、
-                // 文脈長を32Kに下げてIDもqwen3.8-27b-56kから変更し、8KのMTP版(qwen/qwen3.8-27b)は
-                // 廃止した(2026-11-29、101)
-                "qwen3.8-27b-32k",
-                new ModelMetadata
-                {
-                    DisplayName = "Qwen3.8-27B-32K",
-                    ModelId = "qwen3.8-27b-32k",
-                    ContextWindow = 32768,
-                    MaxOutputTokens = -1,
-                    Description = "難問推論・設計用(32K)-約43tok/sec(埋めると約36) (画像対応 / ローカル推論)",
+                    Description = "日本語・日常会話用MoE(64K)-約86〜105tok/sec (画像対応 / ローカル推論)",
                     IsVlm = true,
                     Provider = ApiProvider.LmStudio,
-                    // llama-swap側のテンプレートが受ける段階(low/medium/xhigh)と、思考を止めるNone
-                    // (enable_thinking:false)。既定はllama-swap側と同じLow(LM Studio時代と同じ)(082)
-                    SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low, EffortLevel.Medium, EffortLevel.XHigh },
+                    // Gemma 4のテンプレートは思考のオン・オフ(enable_thinking)だけで、段階は無い。
+                    // Noneでenable_thinking:false、Lowでreasoning_effort:"low"(テンプレートは使わず、思考はオンのまま)。
+                    // Medium以上を指定されてもLowに丸まるので、思考はオンになる
+                    SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low },
                     DefaultEffort = EffortLevel.Low
                 }
             },
@@ -119,7 +93,7 @@ namespace DiscordAIBot
                     ModelId = "qwen4-35b-a3b",
                     ContextWindow = 131072,
                     MaxOutputTokens = -1,
-                    Description = "汎用MoE-長文用(128K)-約57tok/sec (画像対応 / ローカル推論)",
+                    Description = "汎用MoE-長文用(128K)-約73〜88tok/sec (画像対応 / ローカル推論)",
                     IsVlm = true,
                     Provider = ApiProvider.LmStudio,
                     // テンプレートが受けるのはxhigh/high/low/offだけ(mediumなどは400)。llama-swap側の既定はlow
