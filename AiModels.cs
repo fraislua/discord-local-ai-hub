@@ -15,7 +15,7 @@ namespace DiscordAIBot
         }
     }
 
-    // 思考(reasoning)の深さ。ローカルモデルはSupportedEffortsを持つもの(Bonsai・Gemma 4・Qwen4)にだけ渡し、
+    // 思考(reasoning)の深さ。ローカルモデルはSupportedEffortsを持つもの(Gemma 4・Qwen4)にだけ渡し、
     // それ以外のローカルモデルでは無視する(082)。
     // 実際に対応する段階数はモデルごとに異なる(ModelRegistry.SupportedEffortsで定義)。
     // 対応しない段階が指定された場合、各Providerが自身の対応範囲にクランプする

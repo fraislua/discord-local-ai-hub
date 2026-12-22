@@ -73,8 +73,8 @@ namespace DiscordAIBot
                 messages.Add(new LmMessageDto("user", request.CurrentUserText));
             }
 
-            // 思考の段階はSupportedEffortsを持つモデル(Bonsai・Gemma 4・Qwen4)にだけ送る。Bonsai(Qwen3.8系)のテンプレートは
-            // low/medium/xhighを受け、Noneはenable_thinking:falseで思考を止める(Gemma 4も同じ。段階は無く、Lowはオンの意味)。Qwen4はxhigh/high/low/offを受け、
+            // 思考の段階はSupportedEffortsを持つモデル(Gemma 4・Qwen4)にだけ送る。Gemma 4は段階が無く、
+            // Noneはenable_thinking:falseで思考を止め、Lowはオンの意味。Qwen4はxhigh/high/low/offを受け、
             // NoneはNoneReasoningEffort("off")を送る(104)。それ以外のローカルモデルには何も送らず、
             // llama-swap側の既定のままにする(082)
             string? reasoningEffort = null;

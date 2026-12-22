@@ -38,42 +38,22 @@ namespace DiscordAIBot
         // セキュリティ対策として、デフォルトは課金の発生しないローカルモデルとする。
         // クラウドモデルは/modelコマンドで都度明示的に選択する運用（アカウント乗っ取り等の
         // リスクを踏まえ、既定で高コストなクラウドモデルが有効にならないようにする）
-        // 2026-10-22にGemma-4-12BからTernary Bonsai 2 27Bに変更(ユーザー指定)
-        public const string DefaultModelId = "ternary-bonsai-2-27b";
+        // 2026-12-22にTernary Bonsai 2 27Bを外し、Gemma 4 26Bの128K版に変更(109)
+        public const string DefaultModelId = "gemma-4-26b-a4b-qat-128k";
 
         public static readonly Dictionary<string, ModelMetadata> AvailableModels = new()
         {
             {
-                // Qwen3.8-27BをPrismMLが3値の重みに作り直したもの(PQ2_0、7.21GB)。全部GPUに載る(082)。
-                // VRAMに余裕を持たせるため、文脈長を160Kから128Kに下げた(2026-11-29、101)。
-                // 長く考え込みやすい(モデルカードの既知の不具合)ためMaxOutputTokensは無制限のまま。
-                // ツール呼び出しの出力が崩れることがあるが、ハブはローカルにtoolsを送らないので影響なし
-                "ternary-bonsai-2-27b",
+                // 日本語用。Google公式のQAT Q4_0(MoE、画像対応、本体14.44GB)。普段使い・コードはQwen4、日本語はこのモデル(106)。
+                // 64K版は外し、128K版だけにした(109)
+                "gemma-4-26b-a4b-qat-128k",
                 new ModelMetadata
                 {
-                    DisplayName = "Ternary-Bonsai-2-27B",
-                    ModelId = "ternary-bonsai-2-27b",
+                    DisplayName = "Gemma-4-26B-A4B-128K",
+                    ModelId = "gemma-4-26b-a4b-qat-128k",
                     ContextWindow = 131072,
                     MaxOutputTokens = -1,
-                    Description = "デフォルトモデル-長文用(128K)-短い文脈で約66tok/sec (画像対応 / ローカル推論)",
-                    IsVlm = true,
-                    Provider = ApiProvider.LmStudio,
-                    // テンプレートはQwen3.8と同じ(low/medium/xhigh)。llama-swap側の既定もlow
-                    SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low, EffortLevel.Medium, EffortLevel.XHigh },
-                    DefaultEffort = EffortLevel.Low
-                }
-            },
-            {
-                // 日本語・日常会話用。Google公式のQAT Q4_0(MoE、画像対応、本体14.44GB)。Gemma 4 12B・E4B Uncensored・
-                // Qwen3.8-27B-32Kを外し、普段使い・コードはQwen4、日本語はこのモデルにまとめた(106)
-                "gemma-4-26b-a4b-qat",
-                new ModelMetadata
-                {
-                    DisplayName = "Gemma-4-26B-A4B",
-                    ModelId = "gemma-4-26b-a4b-qat",
-                    ContextWindow = 65536,
-                    MaxOutputTokens = -1,
-                    Description = "日本語・日常会話用MoE(64K)-約86〜105tok/sec (画像対応 / ローカル推論)",
+                    Description = "デフォルトモデル-日本語・日常会話・長文用MoE(128K)-約88〜96tok/sec(埋めると約65) (画像対応 / ローカル推論)",
                     IsVlm = true,
                     Provider = ApiProvider.LmStudio,
                     // Gemma 4のテンプレートは思考のオン・オフ(enable_thinking)だけで、段階は無い。
@@ -84,24 +64,8 @@ namespace DiscordAIBot
                 }
             },
             {
-                // 上の64K版と同じGGUFで、違うのは文脈長とMoEキャッシュの量だけ(108)
-                "gemma-4-26b-a4b-qat-128k",
-                new ModelMetadata
-                {
-                    DisplayName = "Gemma-4-26B-A4B-128K",
-                    ModelId = "gemma-4-26b-a4b-qat-128k",
-                    ContextWindow = 131072,
-                    MaxOutputTokens = -1,
-                    Description = "日本語・長文用MoE(128K)-約88〜96tok/sec(埋めると約65) (画像対応 / ローカル推論)",
-                    IsVlm = true,
-                    Provider = ApiProvider.LmStudio,
-                    SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low },
-                    DefaultEffort = EffortLevel.Low
-                }
-            },
-            {
                 // 2026-12-04公開のQwen4-35B-A3B(Apache-2.0、MoE・画像対応)。unsloth UD-IQ4_XSにMTPを付けて動かす。
-                // 3つとも同じGGUFで、違うのは文脈長とGPU/CPUの振り分けだけ(104)。速さはデスクトップ側の計測
+                // 64K版の2つは外し、128K版だけにした(109)。速さはデスクトップ側の計測
                 "qwen4-35b-a3b",
                 new ModelMetadata
                 {
@@ -113,39 +77,6 @@ namespace DiscordAIBot
                     IsVlm = true,
                     Provider = ApiProvider.LmStudio,
                     // テンプレートが受けるのはxhigh/high/low/offだけ(mediumなどは400)。llama-swap側の既定はlow
-                    SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low, EffortLevel.High, EffortLevel.XHigh },
-                    DefaultEffort = EffortLevel.Low,
-                    NoneReasoningEffort = "off"
-                }
-            },
-            {
-                "qwen4-35b-a3b-64k-fast",
-                new ModelMetadata
-                {
-                    DisplayName = "Qwen4-35B-A3B-64K-Fast",
-                    ModelId = "qwen4-35b-a3b-64k-fast",
-                    ContextWindow = 65536,
-                    MaxOutputTokens = -1,
-                    Description = "汎用MoE-速さ用(64K)-約62〜66tok/sec (画像対応 / ローカル推論)",
-                    IsVlm = true,
-                    Provider = ApiProvider.LmStudio,
-                    SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low, EffortLevel.High, EffortLevel.XHigh },
-                    DefaultEffort = EffortLevel.Low,
-                    NoneReasoningEffort = "off"
-                }
-            },
-            {
-                // VRAM・RAMを空けたいとき用(VRAM全体で約7.9GB)
-                "qwen4-35b-a3b-64k-lite",
-                new ModelMetadata
-                {
-                    DisplayName = "Qwen4-35B-A3B-64K-Lite",
-                    ModelId = "qwen4-35b-a3b-64k-lite",
-                    ContextWindow = 65536,
-                    MaxOutputTokens = -1,
-                    Description = "汎用MoE-軽め(64K)-約57〜61tok/sec (画像対応 / ローカル推論)",
-                    IsVlm = true,
-                    Provider = ApiProvider.LmStudio,
                     SupportedEfforts = new[] { EffortLevel.None, EffortLevel.Low, EffortLevel.High, EffortLevel.XHigh },
                     DefaultEffort = EffortLevel.Low,
                     NoneReasoningEffort = "off"

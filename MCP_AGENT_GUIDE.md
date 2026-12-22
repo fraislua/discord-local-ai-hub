@@ -39,8 +39,8 @@ claude mcp add --transport http discord-ai-hub http://100.96.65.109:5100/mcp
 | `prompt` | ○ | モデルへの質問・依頼内容(テキスト) |
 | `model` | - | 使用するモデルID。省略(`null`)時はローカルの既定モデルを使用 |
 | `session_id` | - | 短期履歴を紐付ける任意の文字列。省略時は履歴なし(単発リクエスト) |
-| `effort` | - | 思考の深さ。`None`/`Low`/`Medium`/`High`/`XHigh`のいずれか。省略時は`Medium`(ローカルモデルは`Low`。各モデルの既定は`models://registry`の`defaultEffort`)。ローカルモデルで段階を変えられるのは、`ternary-bonsai-2-27b`が`None`(思考なし)/`Low`/`Medium`/`XHigh`、Gemma 4の2モデル(`gemma-4-26b-a4b-qat`・`gemma-4-26b-a4b-qat-128k`)が`None`(思考なし)/`Low`(思考あり。段階は無く、`Medium`以上も`Low`になる)、Qwen4の3モデル(`qwen4-35b-a3b`・`qwen4-35b-a3b-64k-fast`・`qwen4-35b-a3b-64k-lite`)が`None`/`Low`/`High`/`XHigh`(既定`Low`。`Medium`を指定すると`Low`になる)。モデルが非対応の段階を指定しても自動調整される。不正な値は明確なエラーになる |
-| `temperature` | - | 生成のランダム性(目安0.0〜2.0)。省略時はクラウドモデルは0.7、ローカルモデルはモデルごとの公式推奨値(デスクトップのllama-swap側で設定。Bonsai・Qwen4・Gemma 4は1.0など)。**OpenAIモデル(`gpt-6.1-sol`/`gpt-6-astra`/`gpt-5.6-luna`)ではAPI仕様上デフォルト値以外を受け付けないため無視される**(エラーにはならない) |
+| `effort` | - | 思考の深さ。`None`/`Low`/`Medium`/`High`/`XHigh`のいずれか。省略時は`Medium`(ローカルモデルは`Low`。各モデルの既定は`models://registry`の`defaultEffort`)。ローカルモデルで段階を変えられるのは、`gemma-4-26b-a4b-qat-128k`が`None`(思考なし)/`Low`(思考あり。段階は無く、`Medium`以上も`Low`になる)、`qwen4-35b-a3b`が`None`/`Low`/`High`/`XHigh`(既定`Low`。`Medium`を指定すると`Low`になる)。モデルが非対応の段階を指定しても自動調整される。不正な値は明確なエラーになる |
+| `temperature` | - | 生成のランダム性(目安0.0〜2.0)。省略時はクラウドモデルは0.7、ローカルモデルはモデルごとの公式推奨値(デスクトップのllama-swap側で設定。Qwen4・Gemma 4は1.0など)。**OpenAIモデル(`gpt-6.1-sol`/`gpt-6-astra`/`gpt-5.6-luna`)ではAPI仕様上デフォルト値以外を受け付けないため無視される**(エラーにはならない) |
 
 省略可能な引数(`-`のもの)は、引数ごと省略できます(JSONの`null`を渡しても同じ)。文字列の
 `"null"`・`"undefined"`・空文字は省略として扱います。型が合わない値(例: `temperature`に文字列)や
@@ -85,12 +85,8 @@ claude mcp add --transport http discord-ai-hub http://100.96.65.109:5100/mcp
 
 | model ID | 実行先 | コスト | 備考 |
 |---|---|---|---|
-| (省略/`null`) → `ternary-bonsai-2-27b` | ローカル | **無料** | デフォルトモデル・長文用(128K)・短い文脈で約66tok/sec(160Kの設定で計測)。Qwen3.8-27Bの3値版で賢さはほぼ同等。長く考え込みやすい。長い入力では最初の応答まで数分かかる(160Kの設定では13万トークンで約3分) |
-| `gemma-4-26b-a4b-qat` | ローカル | 無料 | 日本語・日常会話用MoE(64K)・約86〜105tok/sec |
-| `gemma-4-26b-a4b-qat-128k` | ローカル | 無料 | Gemma 4の128K版・日本語の長文用・約88〜96tok/sec(文脈を埋めると約65)。長い入力では最初の応答まで1〜2分かかる(読み込みは約1,100tok/sec) |
+| (省略/`null`) → `gemma-4-26b-a4b-qat-128k` | ローカル | **無料** | デフォルトモデル・日本語・日常会話・長文用MoE(128K)・約88〜96tok/sec(文脈を埋めると約65)。長い入力では最初の応答まで1〜2分かかる(読み込みは約1,100tok/sec) |
 | `qwen4-35b-a3b` | ローカル | 無料 | 汎用MoE・長文用(128K)・約73〜88tok/sec |
-| `qwen4-35b-a3b-64k-fast` | ローカル | 無料 | Qwen4の64K版・速さ寄り・約62〜66tok/sec |
-| `qwen4-35b-a3b-64k-lite` | ローカル | 無料 | Qwen4の64K版・軽め(デスクトップのVRAM・RAMを空ける)・約57〜61tok/sec |
 | `gemini-4-hydrogen` | Vertex AI | 課金対象(共有月$10枠) | 高速・長文脈(100万トークン超)。effortは`XHigh`まで使える |
 | `gemini-4-carbon` | Vertex AI | 課金対象(共有月$10枠) | Google最上位。単価はHydrogenの約2.7倍 |
 | `xai/grok-4.7` | Vertex AI | 課金対象(共有月$10枠) | プレビュー版。画像入力は非対応(本サーバー側の制約) |
@@ -147,7 +143,7 @@ claude mcp add --transport http discord-ai-hub http://100.96.65.109:5100/mcp
 |---|---|---|
 | `prompt` | ○ | 全モデル共通の質問・依頼内容 |
 | `models` | ○ | 比較したいモデルIDの配列(1個以上)。`model`引数と同じ値の集合。**空配列は不可** |
-| `effort` | - | 思考の深さ。全モデル共通で適用(省略時は各モデルの既定。Qwen3.8・Qwen4・BonsaiはLow、他はMedium)。非対応の段階は自動調整される |
+| `effort` | - | 思考の深さ。全モデル共通で適用(省略時は各モデルの既定。ローカルモデルはLow、他はMedium)。非対応の段階は自動調整される |
 | `temperature` | - | 生成のランダム性。全モデル共通で適用(省略時はクラウドモデルは0.7、ローカルモデルはモデルごとの推奨値)。OpenAIモデルでは無視される |
 
 省略可能な引数の扱い・引数エラーの内容は`ask`と同じです。
@@ -161,7 +157,7 @@ claude mcp add --transport http discord-ai-hub http://100.96.65.109:5100/mcp
 
 ```json
 [
-  { "modelId": "gemma-4-26b-a4b-qat", "answer": "...", "error": null, "warning": null, "finishReason": "stop", "durationMs": 2063, "estimatedCostUsd": null },
+  { "modelId": "gemma-4-26b-a4b-qat-128k", "answer": "...", "error": null, "warning": null, "finishReason": "stop", "durationMs": 2063, "estimatedCostUsd": null },
   { "modelId": "gpt-5.6-luna", "answer": "...", "error": null, "warning": "応答は出力上限に達して途中で切れています(...)。", "finishReason": "length", "durationMs": 95310, "estimatedCostUsd": 0.19 },
   { "modelId": "not-a-real-model", "answer": null, "error": "未知のモデルIDです。...", "warning": null, "finishReason": null, "durationMs": 0, "estimatedCostUsd": null }
 ]
